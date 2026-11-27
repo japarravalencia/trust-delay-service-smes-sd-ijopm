@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this replication package or simulator, please cite it as below."
+title: "Navigating the Trust Delay: System Dynamics Model and Simulator (IJOPM)"
+authors:
+  - family-names: "Parra Valencia"
+    given-names: "Jorge Andrick"
+    affiliation: "Universidad Autonoma de Bucaramanga (UNAB)"
+  - family-names: "Henao Tobon"
+    given-names: "Catalina"
+    affiliation: "Tebcal Services Corp"
+  - family-names: "Rey Piedrahita"
+    given-names: "Andres"
+    affiliation: "UCEVA"
+  - family-names: "Botero"
+    given-names: "Yuliana"
+    affiliation: "Tebcal Services Corp"
+version: "1.0.0"
+date-released: "2026-11-27"

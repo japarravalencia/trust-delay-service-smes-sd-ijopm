@@ -37,7 +37,7 @@
     @media (max-width: 820px) { .charts { grid-template-columns: 1fr; } }
     .chart-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .chart-box h3 { margin: 0 0 8px; font-size: 0.86rem; color: var(--navy); }
-    canvas { width: 100%; height: 215px; display: block; }
+    canvas { width: 100%; height: 220px; display: block; background: #ffffff; border-radius: 6px; }
     footer { text-align: center; padding: 16px; font-size: 0.76rem; color: var(--slate); }
   </style>
 </head>
@@ -96,19 +96,19 @@
     <div class="charts">
       <div class="chart-box">
         <h3>(a) Active Recurring Clients (0–120 Months)</h3>
-        <canvas id="c_cli" width="560" height="215"></canvas>
+        <canvas id="c_cli" width="560" height="220"></canvas>
       </div>
       <div class="chart-box">
         <h3>(b) Supervision Load Ratio (SLR)</h3>
-        <canvas id="c_slr" width="560" height="215"></canvas>
+        <canvas id="c_slr" width="560" height="220"></canvas>
       </div>
       <div class="chart-box">
         <h3>(c) Accumulated Reputational Damage (D)</h3>
-        <canvas id="c_dmg" width="560" height="215"></canvas>
+        <canvas id="c_dmg" width="560" height="220"></canvas>
       </div>
       <div class="chart-box">
         <h3>(d) Operational Quality (Q_op)</h3>
-        <canvas id="c_qual" width="560" height="215"></canvas>
+        <canvas id="c_qual" width="560" height="220"></canvas>
       </div>
     </div>
   </main>
@@ -188,8 +188,10 @@ function drawLine(id, pts, key, color) {
   const c = document.getElementById(id);
   if (!c) return;
   const ctx = c.getContext("2d");
-  const W = c.width = Math.max(300, Math.round(c.getBoundingClientRect().width || 540));
-  const H = c.height = 215;
+  if (!ctx) return;
+  const rectW = c.getBoundingClientRect ? c.getBoundingClientRect().width : 560;
+  const W = c.width = (rectW && rectW > 120) ? Math.round(rectW) : 560;
+  const H = c.height = 220;
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
   const maxV = Math.max(1e-3, ...pts.map(r => r[key])) * 1.12;
@@ -233,39 +235,44 @@ function setPreset(name) {
 }
 
 function runSim() {
-  const p = {
-    w: parseFloat(document.getElementById("s_w").value),
-    tau: parseFloat(document.getElementById("s_tau").value),
-    rec: parseFloat(document.getElementById("s_rec").value),
-    mkt: parseFloat(document.getElementById("s_mkt").value),
-    dir: parseFloat(document.getElementById("s_dir").value)
-  };
-  document.getElementById("v_w").textContent = p.w.toFixed(2);
-  document.getElementById("v_tau").textContent = p.tau.toFixed(0) + " mo";
-  document.getElementById("v_rec").textContent = p.rec.toFixed(0) + " mo";
-  document.getElementById("v_mkt").textContent = String(p.mkt);
-  document.getElementById("v_dir").textContent = String(p.dir);
+  try {
+    const p = {
+      w: parseFloat(document.getElementById("s_w").value),
+      tau: parseFloat(document.getElementById("s_tau").value),
+      rec: parseFloat(document.getElementById("s_rec").value),
+      mkt: parseFloat(document.getElementById("s_mkt").value),
+      dir: parseFloat(document.getElementById("s_dir").value)
+    };
+    document.getElementById("v_w").textContent = p.w.toFixed(2);
+    document.getElementById("v_tau").textContent = p.tau.toFixed(0) + " mo";
+    document.getElementById("v_rec").textContent = p.rec.toFixed(0) + " mo";
+    document.getElementById("v_mkt").textContent = String(p.mkt);
+    document.getElementById("v_dir").textContent = String(p.dir);
 
-  const series = simulate(p);
-  lastSeries = series;
-  const m60 = series.find(r => r.m === 60) || series[series.length - 1];
-  const m120 = series[series.length - 1];
-  const pk = Math.max(...series.map(r => r.cli));
-  const pkSlr = Math.max(...series.map(r => r.slr));
-  const minQ = Math.min(...series.map(r => r.qop));
+    const series = simulate(p);
+    lastSeries = series;
+    const m60 = series.find(r => r.m === 60) || series[series.length - 1];
+    const m120 = series[series.length - 1];
+    const pk = Math.max(...series.map(r => r.cli));
+    const pkSlr = Math.max(...series.map(r => r.slr));
+    const minQ = Math.min(...series.map(r => r.qop));
 
-  document.getElementById("k_c60").textContent = m60.cli.toFixed(2);
-  document.getElementById("k_c60_s").textContent = "Month 120: " + m120.cli.toFixed(2);
-  document.getElementById("k_pk").textContent = pk.toFixed(2);
-  document.getElementById("k_st").textContent = m60.st.toFixed(2);
-  document.getElementById("k_slr").textContent = "Peak SLR: " + pkSlr.toFixed(3);
-  document.getElementById("k_dmg").textContent = m60.dmg.toFixed(3);
-  document.getElementById("k_q").textContent = "Min Quality: " + minQ.toFixed(3);
+    document.getElementById("k_c60").textContent = m60.cli.toFixed(2);
+    document.getElementById("k_c60_s").textContent = "Month 120: " + m120.cli.toFixed(2);
+    document.getElementById("k_pk").textContent = pk.toFixed(2);
+    document.getElementById("k_st").textContent = m60.st.toFixed(2);
+    document.getElementById("k_slr").textContent = "Peak SLR: " + pkSlr.toFixed(3);
+    document.getElementById("k_dmg").textContent = m60.dmg.toFixed(3);
+    document.getElementById("k_q").textContent = "Min Quality: " + minQ.toFixed(3);
 
-  drawLine("c_cli", series, "cli", "#008080");
-  drawLine("c_slr", series, "slr", "#c02e26");
-  drawLine("c_dmg", series, "dmg", "#c47c10");
-  drawLine("c_qual", series, "qop", "#0f2648");
+    drawLine("c_cli", series, "cli", "#008080");
+    drawLine("c_slr", series, "slr", "#c02e26");
+    drawLine("c_dmg", series, "dmg", "#c47c10");
+    drawLine("c_qual", series, "qop", "#0f2648");
+  } catch (err) {
+    document.getElementById("k_c60").textContent = "JS Err";
+    document.getElementById("k_c60_s").textContent = String(err);
+  }
 }
 
 function downloadCSV() {
@@ -281,8 +288,10 @@ function downloadCSV() {
   a.click();
 }
 
-runSim();
+window.addEventListener("DOMContentLoaded", runSim);
+window.addEventListener("load", runSim);
 window.addEventListener("resize", runSim);
+runSim();
 </script>
 </body>
 </html>

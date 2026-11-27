@@ -1,0 +1,189 @@
+{
+  "@context": {
+    "asot": "https://metislab.org/ns/asot#",
+    "doco": "http://purl.org/spar/doco/",
+    "deo": "http://purl.org/spar/deo/",
+    "cito": "http://purl.org/spar/cito/",
+    "biro": "http://purl.org/spar/biro/",
+    "fabio": "http://purl.org/spar/fabio/",
+    "prov": "http://www.w3.org/ns/prov#",
+    "odd": "https://metislab.org/ns/odd#",
+    "trace": "https://metislab.org/ns/trace#",
+    "stress": "https://metislab.org/ns/stress#",
+    "cars": "https://metislab.org/ns/cars#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "schema": "https://schema.org/",
+    "@base": "https://metislab.org/proyectos/2026_trust_delay_servicios_pymes/"
+  },
+  "@id": "asot:2026_trust_delay_servicios_pymes:v3",
+  "@type": "asot:Manifiesto",
+  "asot:version": "3.0.0",
+  "asot:proyecto_id": "2026_trust_delay_servicios_pymes",
+  "asot:timestamp": "2026-11-27T14:39:18Z",
+  "asot:generatedBy": {
+    "@type": "prov:SoftwareAgent",
+    "schema:name": "AsotEngine",
+    "asot:modulo": "kernel/asot_engine.py"
+  },
+  "asot:cartucho": {
+    "asot:cartucho_version": "1.0.0",
+    "asot:cartucho_path": "/Users/jorgeandrick/orquestador_ia/metis_v3/cartuchos/q1_impacto_citacion/cartucho.json",
+    "schema:name": "Proyecto sin título",
+    "schema:author": [],
+    "schema:keywords": [],
+    "schema:inLanguage": "es",
+    "asot:fechaCreacion": "2026-11-27T14:39:18Z"
+  },
+  "asot:layers": {
+    "cars": {
+      "@type": "cars:RhetoricalStructure",
+      "cars:version": "CARS-2004",
+      "cars:movimientos": {
+        "cars:Move1_EstablishTerritory": {
+          "@type": "cars:Move1_EstablishTerritory",
+          "cars:presente": false,
+          "cars:descripcion": "",
+          "prov:generatedAtTime": {
+            "@value": "2026-11-27T14:39:18Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        "cars:Move2_EstablishNiche": {
+          "@type": "cars:Move2_EstablishNiche",
+          "cars:presente": false,
+          "cars:descripcion": "",
+          "prov:generatedAtTime": {
+            "@value": "2026-11-27T14:39:18Z",
+            "@type": "xsd:dateTime"
+          }
+        },
+        "cars:Move3_OccupyNiche": {
+          "@type": "cars:Move3_OccupyNiche",
+          "cars:presente": false,
+          "cars:descripcion": "",
+          "prov:generatedAtTime": {
+            "@value": "2026-11-27T14:39:18Z",
+            "@type": "xsd:dateTime"
+          }
+        }
+      }
+    },
+    "estructural": {
+      "@type": "doco:Document",
+      "fabio:hasStructure": "fabio:AcademicWork",
+      "doco:secciones": {
+        "doco:Abstract": {
+          "@type": "doco:Abstract",
+          "deo:presente": false,
+          "doco:hasTitle": "Abstract"
+        },
+        "doco:Introduction": {
+          "@type": "doco:Introduction",
+          "deo:presente": false,
+          "doco:hasTitle": "Introduction"
+        },
+        "doco:Methods": {
+          "@type": "doco:Methods",
+          "deo:presente": false,
+          "doco:hasTitle": "Methods"
+        },
+        "doco:Results": {
+          "@type": "doco:Results",
+          "deo:presente": false,
+          "doco:hasTitle": "Results"
+        },
+        "doco:Discussion": {
+          "@type": "doco:Discussion",
+          "deo:presente": false,
+          "doco:hasTitle": "Discussion"
+        },
+        "doco:Conclusion": {
+          "@type": "doco:Conclusion",
+          "deo:presente": false,
+          "doco:hasTitle": "Conclusion"
+        },
+        "doco:References": {
+          "@type": "doco:References",
+          "deo:presente": false,
+          "doco:hasTitle": "References"
+        }
+      },
+      "cito:citations": []
+    },
+    "simulacion": {
+      "@type": "odd:ModelDescription",
+      "odd:nodos": {
+        "odd:Purpose": {
+          "@type": "odd:Purpose",
+          "odd:presente": false,
+          "odd:nombre": "Purpose",
+          "prov:wasGeneratedBy": "asot:AsotEngine"
+        },
+        "odd:Entities": {
+          "@type": "odd:Entities",
+          "odd:presente": false,
+          "odd:nombre": "Entities",
+          "prov:wasGeneratedBy": "asot:AsotEngine"
+        },
+        "odd:Scheduling": {
+          "@type": "odd:Scheduling",
+          "odd:presente": false,
+          "odd:nombre": "Scheduling",
+          "prov:wasGeneratedBy": "asot:AsotEngine"
+        }
+      },
+      "trace:nodos": {
+        "trace:ExecutionRecord": {
+          "@type": "trace:ExecutionRecord",
+          "trace:presente": false,
+          "trace:nombre": "ExecutionRecord",
+          "prov:wasGeneratedBy": "asot:AsotEngine"
+        },
+        "trace:ParameterSet": {
+          "@type": "trace:ParameterSet",
+          "trace:presente": false,
+          "trace:nombre": "ParameterSet",
+          "prov:wasGeneratedBy": "asot:AsotEngine"
+        }
+      },
+      "stress:nodos": {
+        "stress:TestSuite": {
+          "@type": "stress:TestSuite",
+          "stress:presente": false,
+          "stress:nombre": "TestSuite",
+          "prov:wasGeneratedBy": "asot:AsotEngine"
+        },
+        "stress:ValidationReport": {
+          "@type": "stress:ValidationReport",
+          "stress:presente": false,
+          "stress:nombre": "ValidationReport",
+          "prov:wasGeneratedBy": "asot:AsotEngine"
+        }
+      }
+    }
+  },
+  "asot:trazabilidad": {
+    "porcentaje_total": 12.5,
+    "nivel": "bajo",
+    "detalle": {
+      "cars_layer": {
+        "porcentaje": 0.0,
+        "peso": 20.0
+      },
+      "structural_layer": {
+        "porcentaje": 0.0,
+        "peso": 25.0
+      },
+      "simulation_layer": {
+        "porcentaje": 0.0,
+        "peso": 30.0
+      },
+      "cartucho_coverage": {
+        "porcentaje": 50.0,
+        "peso": 25.0
+      }
+    }
+  },
+  "asot:cartucho_custom": {},
+  "asot:checksum": "2d7ffafec499028e86b08df71a7bfc5e36288e269fb6f66935b3419f5ce01d84"
+}

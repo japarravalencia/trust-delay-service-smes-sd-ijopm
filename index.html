@@ -193,11 +193,15 @@ function drawChart(id, pts, key, color) {
   const W = 560, H = 220;
   c.width = W;
   c.height = H;
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, W, H);
-  const vals = pts.map(r => r[key]).filter(v => isFinite(v));
-  const maxV = Math.max(0.05, ...vals) * 1.12;
-  const padL = 54, padR = 16, padT = 16, padB = 28;
+
+  const vals = pts.map(r => Number(r[key])).filter(v => Number.isFinite(v));
+  const rawMax = vals.length ? Math.max(...vals) : 1;
+  const maxV = Math.max(0.05, rawMax) * 1.12;
+  const padL = 56, padR = 18, padT = 18, padB = 30;
   const xP = m => padL + (m / 120.0) * (W - padL - padR);
   const yP = v => H - padB - (v / maxV) * (H - padT - padB);
 
@@ -208,9 +212,28 @@ function drawChart(id, pts, key, color) {
   for (let i = 0; i <= 4; i++) {
     const val = (maxV / 4) * i;
     const yy = yP(val);
-    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(padL, yy);
+    ctx.lineTo(W - padR, yy);
+    ctx.stroke();
     ctx.fillText(val >= 100 ? val.toFixed(0) : val.toFixed(2), 6, yy + 4);
   }
+  [0, 30, 60, 90, 120].forEach(m => ctx.fillText(m + "m", xP(m) - 10, H - 8));
+
+  if (pts.length > 0) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    pts.forEach((r, idx) => {
+      const x = xP(Number(r.m) || 0);
+      const y = yP(Number(r[key]) || 0);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+  ctx.restore();
+}
   [0, 30, 60, 90, 120].forEach(m => ctx.fillText(m + "m", xP(m) - 10, H - 8));
 
   ctx.strokeStyle = color;
@@ -238,39 +261,44 @@ function setPreset(name) {
 }
 
 function runSim() {
-  const p = {
-    w: parseFloat(document.getElementById("s_w").value),
-    tau: parseFloat(document.getElementById("s_tau").value),
-    rec: parseFloat(document.getElementById("s_rec").value),
-    mkt: parseFloat(document.getElementById("s_mkt").value),
-    dir: parseFloat(document.getElementById("s_dir").value)
-  };
-  document.getElementById("v_w").textContent = p.w.toFixed(2);
-  document.getElementById("v_tau").textContent = p.tau.toFixed(0) + " mo";
-  document.getElementById("v_rec").textContent = p.rec.toFixed(0) + " mo";
-  document.getElementById("v_mkt").textContent = String(p.mkt);
-  document.getElementById("v_dir").textContent = String(p.dir);
+  try {
+    const p = {
+      w: parseFloat(document.getElementById("s_w").value),
+      tau: parseFloat(document.getElementById("s_tau").value),
+      rec: parseFloat(document.getElementById("s_rec").value),
+      mkt: parseFloat(document.getElementById("s_mkt").value),
+      dir: parseFloat(document.getElementById("s_dir").value)
+    };
+    document.getElementById("v_w").textContent = p.w.toFixed(2);
+    document.getElementById("v_tau").textContent = p.tau.toFixed(0) + " mo";
+    document.getElementById("v_rec").textContent = p.rec.toFixed(0) + " mo";
+    document.getElementById("v_mkt").textContent = String(p.mkt);
+    document.getElementById("v_dir").textContent = String(p.dir);
 
-  const series = simulate(p);
-  lastSeries = series;
-  const m60 = series.find(r => r.m === 60) || series[series.length - 1];
-  const m120 = series[series.length - 1];
-  const pk = Math.max(...series.map(r => r.cli));
-  const pkSlr = Math.max(...series.map(r => r.slr));
-  const minQ = Math.min(...series.map(r => r.qop));
+    const series = simulate(p);
+    lastSeries = series;
+    const m60 = series.find(r => r.m === 60) || series[series.length - 1];
+    const m120 = series[series.length - 1];
+    const pk = Math.max(...series.map(r => r.cli));
+    const pkSlr = Math.max(...series.map(r => r.slr));
+    const minQ = Math.min(...series.map(r => r.qop));
 
-  document.getElementById("k_c60").textContent = m60.cli.toFixed(2);
-  document.getElementById("k_c60_s").textContent = "Month 120: " + m120.cli.toFixed(2);
-  document.getElementById("k_pk").textContent = pk.toFixed(2);
-  document.getElementById("k_st").textContent = m60.st.toFixed(2);
-  document.getElementById("k_slr").textContent = "Peak SLR: " + pkSlr.toFixed(3);
-  document.getElementById("k_dmg").textContent = m60.dmg.toFixed(3);
-  document.getElementById("k_q").textContent = "Min Quality: " + minQ.toFixed(3);
+    document.getElementById("k_c60").textContent = m60.cli.toFixed(2);
+    document.getElementById("k_c60_s").textContent = "Month 120: " + m120.cli.toFixed(2);
+    document.getElementById("k_pk").textContent = pk.toFixed(2);
+    document.getElementById("k_st").textContent = m60.st.toFixed(2);
+    document.getElementById("k_slr").textContent = "Peak SLR: " + pkSlr.toFixed(3);
+    document.getElementById("k_dmg").textContent = m60.dmg.toFixed(3);
+    document.getElementById("k_q").textContent = "Min Quality: " + minQ.toFixed(3);
 
-  drawChart("c_cli", series, "cli", "#008080");
-  drawChart("c_slr", series, "slr", "#c02e26");
-  drawChart("c_dmg", series, "dmg", "#c47c10");
-  drawChart("c_qual", series, "qop", "#0f2648");
+    drawChart("c_cli", series, "cli", "#008080");
+    drawChart("c_slr", series, "slr", "#c02e26");
+    drawChart("c_dmg", series, "dmg", "#c47c10");
+    drawChart("c_qual", series, "qop", "#0f2648");
+  } catch (err) {
+    document.getElementById("k_c60").textContent = "Error";
+    document.getElementById("k_c60_s").textContent = String(err);
+  }
 }
 
 function downloadCSV() {

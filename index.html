@@ -27,7 +27,7 @@
     .slider-group { margin-bottom: 12px; }
     .slider-label { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; color: var(--slate); margin-bottom: 3px; }
     .slider-label span.val { color: var(--navy); font-family: monospace; }
-    input[type=range] { width: 100%; accent-color: var(--teal); }
+    input[type="range"] { width: 100%; accent-color: var(--teal); }
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
     @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 13px; }
@@ -38,7 +38,7 @@
     @media (max-width: 820px) { .charts { grid-template-columns: 1fr; } }
     .chart-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .chart-box h3 { margin: 0 0 6px; font-size: 0.86rem; color: var(--navy); }
-    canvas { width: 100%; height: 220px; display: block; border-radius: 6px; background: #ffffff; border: 1px solid #eef2f7; }
+    svg.chart-svg { width: 100%; height: 220px; display: block; border-radius: 6px; background: #ffffff; border: 1px solid #eef2f7; }
     footer { text-align: center; padding: 16px; font-size: 0.76rem; color: var(--slate); }
   </style>
 </head>
@@ -97,19 +97,19 @@
     <div class="charts">
       <div class="chart-box">
         <h3>(a) Active Recurring Clients (0–120 Months)</h3>
-        <canvas id="c_cli" width="560" height="220"></canvas>
+        <svg id="c_cli" class="chart-svg" viewBox="0 0 560 220"></svg>
       </div>
       <div class="chart-box">
         <h3>(b) Supervision Load Ratio (SLR)</h3>
-        <canvas id="c_slr" width="560" height="220"></canvas>
+        <svg id="c_slr" class="chart-svg" viewBox="0 0 560 220"></svg>
       </div>
       <div class="chart-box">
         <h3>(c) Accumulated Reputational Damage (D)</h3>
-        <canvas id="c_dmg" width="560" height="220"></canvas>
+        <svg id="c_dmg" class="chart-svg" viewBox="0 0 560 220"></svg>
       </div>
       <div class="chart-box">
         <h3>(d) Operational Quality (Q_op)</h3>
-        <canvas id="c_qual" width="560" height="220"></canvas>
+        <svg id="c_qual" class="chart-svg" viewBox="0 0 560 220"></svg>
       </div>
     </div>
   </main>
@@ -186,61 +186,60 @@ function simulate(p) {
 }
 
 function drawChart(id, pts, key, color) {
-  const c = document.getElementById(id);
-  if (!c) return;
-  const ctx = c.getContext("2d");
-  if (!ctx) return;
-  const W = 560, H = 220;
-  c.width = W;
-  c.height = H;
-  ctx.save();
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, W, H);
+  const svg = document.getElementById(id);
+  if (!svg) return;
+  const ns = "http://www.w3.org/2000/svg";
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
 
+  const W = 560, H = 220, padL = 56, padR = 18, padT = 18, padB = 30;
   const vals = pts.map(r => Number(r[key])).filter(v => Number.isFinite(v));
-  const rawMax = vals.length ? Math.max(...vals) : 1;
-  const maxV = Math.max(0.05, rawMax) * 1.12;
-  const padL = 56, padR = 18, padT = 18, padB = 30;
+  const maxV = Math.max(0.05, vals.length ? Math.max(...vals) : 1) * 1.12;
   const xP = m => padL + (m / 120.0) * (W - padL - padR);
   const yP = v => H - padB - (v / maxV) * (H - padT - padB);
 
-  ctx.strokeStyle = "#e5ecf4";
-  ctx.lineWidth = 1;
-  ctx.font = "11px sans-serif";
-  ctx.fillStyle = "#526071";
+  const bg = document.createElementNS(ns, "rect");
+  bg.setAttribute("x", "0"); bg.setAttribute("y", "0");
+  bg.setAttribute("width", String(W)); bg.setAttribute("height", String(H));
+  bg.setAttribute("fill", "#ffffff");
+  svg.appendChild(bg);
+
   for (let i = 0; i <= 4; i++) {
     const val = (maxV / 4) * i;
     const yy = yP(val);
-    ctx.beginPath();
-    ctx.moveTo(padL, yy);
-    ctx.lineTo(W - padR, yy);
-    ctx.stroke();
-    ctx.fillText(val >= 100 ? val.toFixed(0) : val.toFixed(2), 6, yy + 4);
+    const ln = document.createElementNS(ns, "line");
+    ln.setAttribute("x1", String(padL)); ln.setAttribute("y1", String(yy));
+    ln.setAttribute("x2", String(W - padR)); ln.setAttribute("y2", String(yy));
+    ln.setAttribute("stroke", "#e5ecf4"); ln.setAttribute("stroke-width", "1");
+    svg.appendChild(ln);
+
+    const tx = document.createElementNS(ns, "text");
+    tx.setAttribute("x", "6"); tx.setAttribute("y", String(yy + 4));
+    tx.setAttribute("fill", "#526071"); tx.setAttribute("font-size", "11");
+    tx.textContent = val >= 100 ? val.toFixed(0) : val.toFixed(2);
+    svg.appendChild(tx);
   }
-  [0, 30, 60, 90, 120].forEach(m => ctx.fillText(m + "m", xP(m) - 10, H - 8));
+
+  [0, 30, 60, 90, 120].forEach(m => {
+    const tx = document.createElementNS(ns, "text");
+    tx.setAttribute("x", String(xP(m) - 10)); tx.setAttribute("y", String(H - 8));
+    tx.setAttribute("fill", "#526071"); tx.setAttribute("font-size", "11");
+    tx.textContent = m + "m";
+    svg.appendChild(tx);
+  });
 
   if (pts.length > 0) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    pts.forEach((r, idx) => {
-      const x = xP(Number(r.m) || 0);
-      const y = yP(Number(r[key]) || 0);
-      if (idx === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
-    ctx.stroke();
+    const dAttr = pts.map((r, idx) => {
+      const x = xP(Number(r.m) || 0).toFixed(1);
+      const y = yP(Number(r[key]) || 0).toFixed(1);
+      return (idx === 0 ? "M " : "L ") + x + " " + y;
+    }).join(" ");
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", dAttr);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", color);
+    path.setAttribute("stroke-width", "3");
+    svg.appendChild(path);
   }
-  ctx.restore();
-}
-  [0, 30, 60, 90, 120].forEach(m => ctx.fillText(m + "m", xP(m) - 10, H - 8));
-
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.6;
-  ctx.beginPath();
-  pts.forEach((r, idx) => idx === 0 ? ctx.moveTo(xP(r.m), yP(r[key])) : ctx.lineTo(xP(r.m), yP(r[key])));
-  ctx.stroke();
 }
 
 function setPreset(name) {

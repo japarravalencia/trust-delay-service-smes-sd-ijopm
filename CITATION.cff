@@ -1,6 +1,7 @@
 cff-version: 1.2.0
-message: "If you use this replication package or simulator, please cite it as below."
+message: "If you use this model or simulator, please cite it as below."
 title: "Navigating the Trust Delay: System Dynamics Model and Simulator (IJOPM)"
+type: software
 authors:
   - family-names: "Parra Valencia"
     given-names: "Jorge Andrick"

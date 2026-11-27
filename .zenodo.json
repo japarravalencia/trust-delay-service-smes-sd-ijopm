@@ -1,0 +1,33 @@
+{
+  "title": "Replication Package & Interactive RK4 Simulator: Navigating the Trust Delay in Residential Service SMEs",
+  "upload_type": "software",
+  "description": "Open replication package and interactive 0-120 month RK4 simulator for residential service SMEs (IJOPM / Metis Lab).",
+  "creators": [
+    {
+      "name": "Parra Valencia, Jorge Andrick",
+      "affiliation": "Universidad Autonoma de Bucaramanga (UNAB)"
+    },
+    {
+      "name": "Henao Tobon, Catalina",
+      "affiliation": "Tebcal Services Corp"
+    },
+    {
+      "name": "Rey Piedrahita, Andres",
+      "affiliation": "UCEVA"
+    },
+    {
+      "name": "Botero, Yuliana",
+      "affiliation": "Tebcal Services Corp"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "keywords": [
+    "System Dynamics",
+    "Trust Delay",
+    "Service Operations",
+    "IJOPM",
+    "Sobol Sensitivity"
+  ],
+  "publication_date": "2026-11-27"
+}

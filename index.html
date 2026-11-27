@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navigating the Trust Delay — Interactive RK4 Simulator (IJOPM / Metis Lab)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb; --card: #ffffff; --navy: #0f2648; --teal: #008080;
+      --coral: #c02e26; --gold: #c47c10; --slate: #475569; --border: #dce4ee;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #0f172a; }
+    header { background: var(--navy); color: #fff; padding: 18px 26px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 4px 0 0; font-size: 0.82rem; color: #cbd8ea; }
+    .badge { background: rgba(255,255,255,0.14); padding: 6px 12px; border-radius: 999px; font-size: 0.76rem; }
+    .container { max-width: 1320px; margin: 20px auto; padding: 0 18px; display: grid; grid-template-columns: 340px 1fr; gap: 18px; }
+    @media (max-width: 960px) { .container { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .panel h2 { margin: 0 0 10px; font-size: 0.94rem; color: var(--navy); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    button { cursor: pointer; border: 1px solid var(--border); background: #f8fafc; color: var(--navy); padding: 8px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 600; }
+    button:hover { background: #e8f0fa; border-color: var(--navy); }
+    button.primary { background: var(--teal); color: #fff; border-color: var(--teal); grid-column: span 2; }
+    .slider-group { margin-bottom: 12px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; color: var(--slate); margin-bottom: 3px; }
+    .slider-label span.val { color: var(--navy); font-family: monospace; }
+    input[type=range] { width: 100%; accent-color: var(--teal); }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 13px; }
+    .kpi .tit { font-size: 0.72rem; color: var(--slate); text-transform: uppercase; }
+    .kpi .num { font-size: 1.32rem; font-weight: 700; color: var(--navy); margin-top: 4px; }
+    .kpi .sub { font-size: 0.74rem; color: var(--teal); margin-top: 2px; }
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 820px) { .charts { grid-template-columns: 1fr; } }
+    .chart-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .chart-box h3 { margin: 0 0 8px; font-size: 0.86rem; color: var(--navy); }
+    canvas { width: 100%; height: 215px; display: block; }
+    footer { text-align: center; padding: 16px; font-size: 0.76rem; color: var(--slate); }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Navigating the Trust Delay — Residential Service SMEs Simulator</h1>
+    <p>5-Stock RK4 Model (DT = 0.03125 mo, 0–120 mo) &middot; Metis Lab &middot; Parra Valencia, Henao Tob&oacute;n, Rey Piedrahita &amp; Botero</p>
+  </div>
+  <div class="badge">Open Science Companion &middot; IJOPM (Emerald)</div>
+</header>
+
+<div class="container">
+  <aside class="panel">
+    <h2>1. Policy &amp; Growth Scenarios</h2>
+    <div class="preset-grid">
+      <button type="button" onclick="setPreset('base')">Base (w = 1.30)</button>
+      <button type="button" onclick="setPreset('stress')">Scen. 1 (w = 1.01)</button>
+      <button type="button" onclick="setPreset('s2a')">Scen. 2a (Filtered)</button>
+      <button type="button" onclick="setPreset('s2b')">Scen. 2b (Bypass)</button>
+      <button type="button" class="primary" onclick="setPreset('bif')">Bifurcation Threshold (w* = 1.20)</button>
+    </div>
+
+    <h2>2. Structural Levers</h2>
+    <div class="slider-group">
+      <div class="slider-label"><span>Relative Wage Ratio (w)</span><span class="val" id="v_w">1.30</span></div>
+      <input type="range" id="s_w" min="0.85" max="1.50" step="0.01" value="1.30" oninput="runSim()" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>Trust Delay &tau;<sub>trust</sub> (Months)</span><span class="val" id="v_tau">24 mo</span></div>
+      <input type="range" id="s_tau" min="6" max="48" step="1" value="24" oninput="runSim()" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>Damage Recovery &tau;<sub>rec</sub> (Months)</span><span class="val" id="v_rec">48 mo</span></div>
+      <input type="range" id="s_rec" min="6" max="96" step="2" value="48" oninput="runSim()" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>Filtered Marketing (prosp/mo, 0–18m)</span><span class="val" id="v_mkt">0</span></div>
+      <input type="range" id="s_mkt" min="0" max="80" step="5" value="0" oninput="runSim()" />
+    </div>
+    <div class="slider-group">
+      <div class="slider-label"><span>Direct Bypass Clients/mo (0–12m)</span><span class="val" id="v_dir">0</span></div>
+      <input type="range" id="s_dir" min="0" max="50" step="5" value="0" oninput="runSim()" />
+    </div>
+    <button type="button" style="width:100%; margin-top:6px;" onclick="downloadCSV()">Download RK4 Trajectory CSV (0–120m)</button>
+  </aside>
+
+  <main>
+    <div class="kpis">
+      <div class="kpi"><div class="tit">Active Clients (Month 60)</div><div class="num" id="k_c60">&mdash;</div><div class="sub" id="k_c60_s">Month 120: &mdash;</div></div>
+      <div class="kpi"><div class="tit">Peak Clients (0–120m)</div><div class="num" id="k_pk">&mdash;</div><div class="sub" id="k_pk_s">w* threshold: 1.20</div></div>
+      <div class="kpi"><div class="tit">Active Staff (Month 60)</div><div class="num" id="k_st">&mdash;</div><div class="sub" id="k_slr">Peak SLR: &mdash;</div></div>
+      <div class="kpi"><div class="tit">Reputational Damage D</div><div class="num" id="k_dmg">&mdash;</div><div class="sub" id="k_q">Min Quality: &mdash;</div></div>
+    </div>
+
+    <div class="charts">
+      <div class="chart-box">
+        <h3>(a) Active Recurring Clients (0–120 Months)</h3>
+        <canvas id="c_cli" width="560" height="215"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>(b) Supervision Load Ratio (SLR)</h3>
+        <canvas id="c_slr" width="560" height="215"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>(c) Accumulated Reputational Damage (D)</h3>
+        <canvas id="c_dmg" width="560" height="215"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>(d) Operational Quality (Q_op)</h3>
+        <canvas id="c_qual" width="560" height="215"></canvas>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  Metis Lab (Research-as-Code) &middot; Open Replication Companion for IJOPM
+</footer>
+
+<script>
+const GF_TEN = [[0.5, 6], [1.0, 18], [1.3, 36], [1.5, 48]];
+const GF_QLOAD = [[0.2, 1.0], [0.6, 1.0], [1.0, 0.95], [1.2, 0.85], [1.5, 0.50], [1.8, 0.25], [2.2, 0.10], [2.5, 0.05]];
+const GF_CHURN = [[0.0, 0.40], [0.2, 0.35], [0.4, 0.25], [0.6, 0.12], [0.8, 0.05], [1.0, 0.02]];
+let lastSeries = [];
+
+function interp(x, pts) {
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+    if (x <= x1) return y0 + ((x - x0) / Math.max(1e-9, x1 - x0)) * (y1 - y0);
+  }
+  return pts[pts.length - 1][1];
+}
+
+function derivs(t, y, p) {
+  const prosp = Math.max(0, y[0]);
+  const cli = Math.max(0, y[1]);
+  const tr = Math.max(0, y[2]);
+  const st = Math.max(0, y[3]);
+  const dmg = Math.max(0, Math.min(1, y[4]));
+
+  const ten = interp(p.w, GF_TEN);
+  const slr = cli / Math.max(1.0, st * 5.0);
+  const qload = interp(slr, GF_QLOAD);
+  const qop = qload * (1.0 - dmg);
+  const churnF = interp(qop, GF_CHURN);
+
+  const mkt = (p.mkt > 0 && t < 18.0) ? p.mkt : 0.0;
+  const dir = (p.dir > 0 && t < 12.0) ? p.dir : 0.0;
+
+  const wom = Math.max(0, cli * 0.30 * qop);
+  const conv = Math.max(0, prosp / p.tau);
+  const churn = Math.max(0, cli * churnF);
+
+  const hire = Math.max(0, (cli / 5.0) - (st + tr)) / 3.0;
+  const tcomp = Math.max(0, tr / 6.0);
+  const turn = Math.max(0, st / ten);
+
+  const dAcc = Math.max(0, slr - 1.20) * 0.05 * Math.max(0, 1.0 - dmg);
+  const dRec = Math.max(0, dmg / p.rec);
+
+  return { dy: [(wom + mkt) - conv, (conv + dir) - churn, hire - tcomp, tcomp - turn, dAcc - dRec], slr: slr, qop: qop };
+}
+
+function simulate(p) {
+  let y = [100.0, 50.0, 2.0, 10.0, 0.0];
+  const dt = 0.0625, steps = Math.round(120.0 / dt);
+  const out = [];
+  for (let s = 0; s <= steps; s++) {
+    const t = s * dt;
+    const d1 = derivs(t, y, p);
+    if (s % 16 === 0) out.push({ m: Math.round(t), cli: y[1], st: y[3], dmg: y[4], slr: d1.slr, qop: d1.qop });
+    if (s === steps) break;
+    const y2 = y.map((v, i) => Math.max(0, v + 0.5 * dt * d1.dy[i]));
+    const d2 = derivs(t + 0.5 * dt, y2, p).dy;
+    const y3 = y.map((v, i) => Math.max(0, v + 0.5 * dt * d2[i]));
+    const d3 = derivs(t + 0.5 * dt, y3, p).dy;
+    const y4 = y.map((v, i) => Math.max(0, v + dt * d3[i]));
+    const d4 = derivs(t + dt, y4, p).dy;
+    y = y.map((v, i) => Math.max(0, v + (dt / 6.0) * (d1.dy[i] + 2 * d2[i] + 2 * d3[i] + d4[i])));
+    y[4] = Math.min(1.0, y[4]);
+  }
+  return out;
+}
+
+function drawLine(id, pts, key, color) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const W = c.width = Math.max(300, Math.round(c.getBoundingClientRect().width || 540));
+  const H = c.height = 215;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+  const maxV = Math.max(1e-3, ...pts.map(r => r[key])) * 1.12;
+  const padL = 52, padR = 14, padT = 14, padB = 26;
+  const xP = m => padL + (m / 120.0) * (W - padL - padR);
+  const yP = v => H - padB - (v / maxV) * (H - padT - padB);
+
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.font = "11px sans-serif";
+  ctx.fillStyle = "#475569";
+  for (let i = 0; i <= 4; i++) {
+    const val = (maxV / 4) * i;
+    const yy = yP(val);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillText(val >= 100 ? val.toFixed(0) : val.toFixed(2), 6, yy + 4);
+  }
+  [0, 30, 60, 90, 120].forEach(m => ctx.fillText(m + "m", xP(m) - 10, H - 7));
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  pts.forEach((r, idx) => idx === 0 ? ctx.moveTo(xP(r.m), yP(r[key])) : ctx.lineTo(xP(r.m), yP(r[key])));
+  ctx.stroke();
+}
+
+function setPreset(name) {
+  const map = {
+    base:   { w: 1.30, tau: 24, rec: 48, mkt: 0,  dir: 0 },
+    stress: { w: 1.01, tau: 24, rec: 48, mkt: 0,  dir: 0 },
+    s2a:    { w: 1.00, tau: 24, rec: 48, mkt: 45, dir: 0 },
+    s2b:    { w: 1.00, tau: 24, rec: 48, mkt: 0,  dir: 25 },
+    bif:    { w: 1.20, tau: 24, rec: 48, mkt: 0,  dir: 0 }
+  };
+  const v = map[name] || map.base;
+  document.getElementById("s_w").value = v.w;
+  document.getElementById("s_tau").value = v.tau;
+  document.getElementById("s_rec").value = v.rec;
+  document.getElementById("s_mkt").value = v.mkt;
+  document.getElementById("s_dir").value = v.dir;
+  runSim();
+}
+
+function runSim() {
+  const p = {
+    w: parseFloat(document.getElementById("s_w").value),
+    tau: parseFloat(document.getElementById("s_tau").value),
+    rec: parseFloat(document.getElementById("s_rec").value),
+    mkt: parseFloat(document.getElementById("s_mkt").value),
+    dir: parseFloat(document.getElementById("s_dir").value)
+  };
+  document.getElementById("v_w").textContent = p.w.toFixed(2);
+  document.getElementById("v_tau").textContent = p.tau.toFixed(0) + " mo";
+  document.getElementById("v_rec").textContent = p.rec.toFixed(0) + " mo";
+  document.getElementById("v_mkt").textContent = String(p.mkt);
+  document.getElementById("v_dir").textContent = String(p.dir);
+
+  const series = simulate(p);
+  lastSeries = series;
+  const m60 = series.find(r => r.m === 60) || series[series.length - 1];
+  const m120 = series[series.length - 1];
+  const pk = Math.max(...series.map(r => r.cli));
+  const pkSlr = Math.max(...series.map(r => r.slr));
+  const minQ = Math.min(...series.map(r => r.qop));
+
+  document.getElementById("k_c60").textContent = m60.cli.toFixed(2);
+  document.getElementById("k_c60_s").textContent = "Month 120: " + m120.cli.toFixed(2);
+  document.getElementById("k_pk").textContent = pk.toFixed(2);
+  document.getElementById("k_st").textContent = m60.st.toFixed(2);
+  document.getElementById("k_slr").textContent = "Peak SLR: " + pkSlr.toFixed(3);
+  document.getElementById("k_dmg").textContent = m60.dmg.toFixed(3);
+  document.getElementById("k_q").textContent = "Min Quality: " + minQ.toFixed(3);
+
+  drawLine("c_cli", series, "cli", "#008080");
+  drawLine("c_slr", series, "slr", "#c02e26");
+  drawLine("c_dmg", series, "dmg", "#c47c10");
+  drawLine("c_qual", series, "qop", "#0f2648");
+}
+
+function downloadCSV() {
+  if (!lastSeries.length) return;
+  const hdr = "Month,Active_Clients,Active_Staff,Supervision_Load_Ratio,Accumulated_Damage_D,Operational_Quality
+";
+  const body = lastSeries.map(r => `${r.m},${r.cli.toFixed(4)},${r.st.toFixed(4)},${r.slr.toFixed(5)},${r.dmg.toFixed(5)},${r.qop.toFixed(5)}`).join("
+");
+  const blob = new Blob([hdr + body], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sim_trust_delay_0_120m.csv";
+  a.click();
+}
+
+runSim();
+window.addEventListener("resize", runSim);
+</script>
+</body>
+</html>
